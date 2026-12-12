@@ -9,12 +9,10 @@ Copyright (C) 2026 [AUTHOR NAME], [INSTITUTION]. All rights reserved.
    except as the unmodified download package with this licence; (c) decompile, disassemble
    or otherwise reverse-engineer it, except where applicable law expressly permits this
    despite this restriction.
-3. Commercial use. Use in a commercial product, service or contract research needs a
-   separate written licence from the copyright holder: [CONTACT EMAIL].
-4. Citation. Publications that use results from the Software must cite:
+3. Citation. Publications that use results from the Software must cite:
    [AUTHORS] (2026). YABM Studio [version]. Zenodo. https://doi.org/[DOI]
-5. Your data. Results you generate with the Software belong to you.
-6. No warranty. The Software is provided "as is", without warranty of any kind. The authors
+4. Your data. Results you generate with the Software belong to you.
+5. No warranty. The Software is provided "as is", without warranty of any kind. The authors
    are not liable for any claim, damages or other liability arising from its use.
-7. Third-party components are licensed under their own terms (THIRD_PARTY_NOTICES.txt).
-8. This agreement is governed by the laws of England and Wales. [CHECK]
+6. Third-party components are licensed under their own terms (THIRD_PARTY_NOTICES.txt).
+7. This agreement is governed by the laws of England and Wales. [CHECK]
