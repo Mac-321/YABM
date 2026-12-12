@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>YABM Studio user guide</title>
+<style>
+body{font:16px/1.55 "Segoe UI",system-ui,sans-serif;max-width:860px;margin:2em auto;padding:0 1em;color:#1d1d1f}
+h1{font-size:1.8em;margin-bottom:.2em}h2{margin-top:1.8em;border-bottom:1px solid #ddd;padding-bottom:.2em}
+code{background:#f3f3f5;padding:1px 4px;border-radius:3px}table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}th{background:#f6f6f8}
+.note{background:#fff8e6;border-left:4px solid #e0a800;padding:.5em 1em}
+</style></head><body>
+<h1>YABM Studio user guide</h1>
+<p>Version 1.0. YABM Studio simulates the binding of analyte molecules (for example IFN-&gamma; or IP-10) to antibody
+receptors on a quartz-crystal-microbalance (QCM-D) sensor, and predicts the frequency shift &Delta;f, the dissipation shift
+&Delta;D and the number of bound molecules over time.</p>
+
+<h2>1. Install and start</h2>
+<ol>
+<li>Unzip the download to any folder. No installation or administrator rights are needed (Windows 10 or 11, 64-bit).</li>
+<li>Double-click <code>YABM Studio.exe</code>. If Windows SmartScreen warns about an unknown publisher, choose
+<em>More info &rarr; Run anyway</em>.</li>
+<li><code>yabm_cli.exe</code> is the same engine for the command line (batch runs, scripts, clusters). Keep
+<code>vcomp140.dll</code> next to it.</li>
+</ol>
+
+<h2>2. Running a simulation</h2>
+<ol>
+<li><b>Choose a preset</b> (top left) or edit the parameters. Hover over <b>(?)</b> next to any value to see its meaning and units.</li>
+<li>Read the <b>Derived values</b> box at the bottom of the panel: diffusion coefficient, time step, number of steps,
+binding probability per step and the frequency shift per bound molecule. Red text marks invalid input and disables Run.</li>
+<li>Press <b>Run</b>. Each replicate run uses one CPU core, so up to <i>CPU threads</i> runs proceed at once. The plots update
+live and the progress bar estimates the remaining time.</li>
+<li><b>Stop</b> ends all runs. The partial curves stay on screen and can be exported.</li>
+</ol>
+<div class="note">Run time scales with the number of time steps (simulated time &divide; dt) and the number of molecules.
+A 200 s default run takes about 5&ndash;8 minutes per core on a modern PC.</div>
+
+<h2>3. Reading the plots</h2>
+<ul>
+<li><b>Frequency shift</b>: &Delta;f of each run (thin lines), the replicate mean (thick orange line) and a band of
+&plusmn;1 standard deviation. The standard deviation is <i>s</i> = &radic;[&Sigma;(<i>x<sub>i</sub></i> &minus; <i>x&#772;</i>)&sup2; / (<i>k</i> &minus; 1)],
+where <i>x<sub>i</sub></i> is the value of run <i>i</i>, <i>x&#772;</i> their mean and <i>k</i> the number of runs.</li>
+<li><b>Bound molecules</b>: number of analytes bound to receptors (and, if enabled, adsorbed non-specifically).</li>
+<li><b>Dissipation</b> (only with the Voigt model): &Delta;D in units of 10<sup>&minus;6</sup>.</li>
+<li><b>Runs</b>: state, seed and final values of each run.</li>
+<li>A grey vertical line marks the PBS rinse. Drag to pan, scroll to zoom, double-click to fit; untick <i>Auto-fit axes</i> to keep your zoom.</li>
+</ul>
+
+<h2>4. Comparing with an experiment</h2>
+<ol>
+<li><b>Load experiment&hellip;</b> accepts any CSV or text file with numeric columns (comma, semicolon, tab or space separated).
+Header lines are skipped.</li>
+<li>Choose the <i>time col</i> and <i>&Delta;f col</i> (counted from 0). Enter the <i>injection time</i> and <i>baseline</i>: the
+plotted data are <i>t&prime;</i> = <i>t</i> &minus; injection time and <i>y&prime;</i> = (<i>y</i> &minus; baseline) &times; scale.</li>
+<li>The status line reports the misfit against the simulated mean, interpolated linearly at each experimental time:
+<ul>
+<li><b>RMS</b> = &radic;[(1/<i>N</i>) &Sigma; (<i>y<sub>exp</sub></i> &minus; <i>y<sub>sim</sub></i>)&sup2;], the typical deviation in Hz over the <i>N</i> overlapping points.</li>
+<li><b>R&sup2;</b> = 1 &minus; SS<sub>res</sub>/SS<sub>tot</sub>, where SS<sub>res</sub> = &Sigma;(<i>y<sub>exp</sub></i> &minus; <i>y<sub>sim</sub></i>)&sup2; and
+SS<sub>tot</sub> = &Sigma;(<i>y<sub>exp</sub></i> &minus; <i>y&#772;<sub>exp</sub></i>)&sup2;. R&sup2; = 1 is a perfect fit; R&sup2; &le; 0 means the model is no better than a flat line at the data mean.</li>
+</ul></li>
+</ol>
+
+<h2>5. Saving and exporting</h2>
+<table>
+<tr><th>Action</th><th>Result</th></tr>
+<tr><td>Export CSV&hellip; &rarr; <code>name.csv</code></td><td><code>name.csv</code>: time, number of runs in the mean, mean and SD of &Delta;f and of the bound count, mean non-specific count, mean Voigt &Delta;f and &Delta;D.<br>
+<code>name_run0.csv</code>, <code>name_run1.csv</code>, &hellip;: each run.<br><code>name_settings.txt</code>: the options and seeds that reproduce the job.</td></tr>
+<tr><td>File &rarr; Save / Load settings</td><td>Parameters as a short text of options, e.g. <code>--kon 8.06e4 --receptors 835 --time 340</code>. Only values that differ from the defaults are written.</td></tr>
+<tr><td>File &rarr; Settings as text</td><td>Shows the same options to copy, edit or paste. The text also works with <code>yabm_cli.exe</code>.</td></tr>
+</table>
+<p>Runs with the same settings and seed are exactly reproducible. Replicate <i>q</i> uses seed + <i>q</i>.</p>
+
+<h2>6. The model in brief</h2>
+<ul>
+<li><b>Box</b>: a patch of the sensor, periodic in x and z (molecules leaving one side re-enter on the other), with the sensor floor at the bottom and a reflecting top.</li>
+<li><b>Diffusion</b>: each molecule takes a Gaussian step of variance 2<i>D</i>&Delta;<i>t</i> per axis per time step &Delta;<i>t</i>. The diffusion coefficient
+follows Stokes&ndash;Einstein, <i>D</i> = <i>k</i><sub>B</sub><i>T</i> / (6&pi;&eta;<i>r</i>): <i>k</i><sub>B</sub> = Boltzmann constant, <i>T</i> = absolute temperature,
+&eta; = dynamic viscosity, <i>r</i> = hydrodynamic radius.</li>
+<li><b>Binding</b> (Doi model): an analyte within the binding radius &sigma; of a free receptor site binds with probability
+<i>p</i> = 1 &minus; exp(&minus;&lambda;&Delta;<i>t</i>), where &lambda; = (<i>k</i><sub>on</sub> / 1000<i>N</i><sub>A</sub>) / (4/3 &pi;&sigma;&sup3;),
+<i>k</i><sub>on</sub> = association rate constant (M<sup>&minus;1</sup>s<sup>&minus;1</sup>) and <i>N</i><sub>A</sub> = Avogadro constant.</li>
+<li><b>Unbinding</b>: each complex dissociates with probability 1 &minus; exp(&minus;<i>k</i><sub>off</sub>&Delta;<i>t</i>) per step, <i>k</i><sub>off</sub> = dissociation rate constant.</li>
+<li><b>Frequency</b> (Sauerbrey): &Delta;<i>f</i> = &minus;<i>n</i> &Delta;<i>m</i> / (<i>C A</i>), with <i>n</i> = overtone number, &Delta;<i>m</i> = bound mass,
+<i>C</i> = mass-sensitivity constant (17.7 ng cm<sup>&minus;2</sup> Hz<sup>&minus;1</sup> for 5 MHz quartz) and <i>A</i> = area of the simulated patch.</li>
+<li><b>Options</b>: Voigt viscoelastic film for &Delta;D; shear flow with a L&eacute;v&ecirc;que diffusion boundary layer; electrode double-layer field
+(Gouy&ndash;Chapman) or electrostatic steering; AC dielectrophoresis; non-specific adsorption; clustered or graded receptor layouts; PBS rinse
+and a fraction of irreversible sites. Each is explained in the (?) tooltips.</li>
+</ul>
+
+<h2>7. Command line</h2>
+<p><code>yabm_cli.exe --kon 8.06e4 --receptors 835 --time 340 --runs 4 --sample 1</code> writes <code>YABM_run0.csv</code> &hellip; to the
+current folder. Every GUI setting has an option; <i>File &rarr; Settings as text</i> shows them.</p>
+
+<h2>8. Citation and licence</h2>
+<p>Please cite: [AUTHORS] (2026). <i>YABM Studio</i> [version]. Zenodo. https://doi.org/[DOI]. Terms of use: <code>LICENSE.txt</code>.
+Third-party notices: <code>THIRD_PARTY_NOTICES.txt</code>.</p>
+</body></html>
